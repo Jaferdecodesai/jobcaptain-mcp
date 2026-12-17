@@ -36,7 +36,7 @@ npx -y jobcaptain-mcp
 That starts the stdio server. Initialize your home directory and skill install with:
 
 ```bash
-npx -y jobcaptain init --client all --scope user
+npx -y --package jobcaptain-mcp jobcaptain init --client all --scope user
 ```
 
 Add `--write-config` when you want the CLI to merge the MCP entry into the client config. Without that flag it only prints the snippet. Add `--home <path>` to use a directory other than `~/.jobcaptain`. Existing files are left in place unless you pass `--force`.
