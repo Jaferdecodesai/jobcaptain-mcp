@@ -4,24 +4,69 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(import.meta.dirname, '..');
+const skillDir = path.join(root, 'skills', 'jobcaptain');
+const specFields = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
 
 describe('agent skill', () => {
-  it('uses only the Agent Skills frontmatter fields and builds a zip', () => {
-    const skill = readFileSync(path.join(root, 'skills', 'jobcaptain', 'SKILL.md'), 'utf8');
+  it('uses only Agent Skills frontmatter and needs no paid plan or npm', () => {
+    const skill = readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
     const frontmatter = skill.match(/^---\n([\s\S]*?)\n---/);
     expect(frontmatter?.[1]).toBeTruthy();
     const keys = [...(frontmatter?.[1] ?? '').matchAll(/^([A-Za-z0-9-]+):/gm)].map((match) => match[1]);
-    expect(keys).toEqual(['name', 'description', 'license', 'compatibility', 'metadata']);
+    expect(keys.every((key) => specFields.has(key ?? ''))).toBe(true);
+    expect(keys).toContain('name');
+    expect(keys).toContain('description');
     expect(skill).toContain('name: jobcaptain');
     const description = skill.match(/^description: (.+)$/m)?.[1] ?? '';
     expect(description.length).toBeGreaterThan(20);
     expect(description.length).toBeLessThanOrEqual(1024);
-    for (const reference of ['scoring-rubric.md', 'email-template.md', 'answer-bank-rules.md', 'compliance-policy.md']) {
-      expect(readFileSync(path.join(root, 'skills', 'jobcaptain', 'references', reference), 'utf8').length).toBeGreaterThan(40);
+    const compatibility = skill.match(/^compatibility: (.+)$/m)?.[1] ?? '';
+    expect(compatibility).toMatch(/free-tier/i);
+    expect(compatibility).toMatch(/zero Node\.js, npm, or MCP/i);
+    expect(compatibility).toMatch(/jobcaptain-mcp/);
+    expect(skill).toContain('Universal Zero-Config Mode');
+    expect(skill).toContain('Optional MCP Mode');
+    expect(skill).toMatch(/never invent/i);
+    expect(skill).toMatch(/Yes\/No, legal, visa/);
+    expect(skill).toMatch(/never automate LinkedIn/i);
+    expect(skill).toMatch(/do not send email/i);
+  });
+
+  it('ships a self-contained prompt pack with the hard safety rules and no personal data', () => {
+    const prompt = readFileSync(path.join(skillDir, 'JOBCAPTAIN-PROMPT.md'), 'utf8');
+    expect(prompt.length).toBeGreaterThan(500);
+    expect(prompt).toMatch(/scoring rubric/i);
+    expect(prompt).toMatch(/email template/i);
+    expect(prompt).toMatch(/portal answers/i);
+    expect(prompt).toMatch(/tracker template/i);
+    expect(prompt).toMatch(/drafts only/i);
+    expect(prompt).toMatch(/zero LinkedIn automation/i);
+    expect(prompt).toMatch(/do not .*fetch `linkedin\.com`/i);
+    expect(prompt).toMatch(/never invent/i);
+    expect(prompt).toMatch(/Yes\/No, legal, visa/);
+    expect(prompt).toMatch(/always go back to the user/i);
+    expect(prompt).not.toMatch(new RegExp(['Jafer', 'Mohammed'].join(' '), 'i'));
+    const emails = prompt.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) ?? [];
+    expect(emails).toEqual([]);
+    expect(prompt).not.toMatch(/\+\d{8,}/);
+  });
+
+  it('packages SKILL.md, JOBCAPTAIN-PROMPT.md, and references into the skill zip', () => {
+    for (const reference of [
+      'scoring-rubric.md',
+      'email-template.md',
+      'answer-bank-rules.md',
+      'compliance-policy.md',
+      'compatibility.md',
+    ]) {
+      expect(readFileSync(path.join(skillDir, 'references', reference), 'utf8').length).toBeGreaterThan(40);
     }
     execFileSync(process.execPath, [path.join(root, 'scripts', 'build-skill-zip.mjs')], { cwd: root });
     const listing = execFileSync('unzip', ['-Z1', path.join(root, 'dist', 'jobcaptain-skill.zip')], { encoding: 'utf8' });
     expect(listing).toContain('SKILL.md');
+    expect(listing).toContain('JOBCAPTAIN-PROMPT.md');
+    expect(listing).toContain('references/compatibility.md');
     expect(listing).toContain('references/compliance-policy.md');
+    expect(listing).toContain('references/scoring-rubric.md');
   });
 });

@@ -1,20 +1,88 @@
-# JobCaptain MCP
+# JobCaptain
 
-JobCaptain is a local MCP server and Agent Skill for people who want tailored applications without invented experience and without a bot touching LinkedIn or the send button.
-
-It scores a role against your master CV, drafts a tailored CV and an application email, fills the safe portal answers, and tracks what you still have to do. You confirm each draft. Nothing is emailed or messaged for you.
+JobCaptain prepares a truthful job application and stops before anything is sent. Paste a master CV and a job description into the chat you already use, including a free-tier web chat. Nothing is emailed or messaged for you, and LinkedIn is never automated.
 
 Built by AqionLabs.ai.
 
-## What you get in v0.1.0
+## Zero-Config / Free-Tier Install (No npm, No Node.js, No Paid Plan)
 
-- A stdio MCP server, `jobcaptain-mcp`, for Claude Desktop, Claude Code, Cursor, VS Code Copilot, Codex CLI, Gemini CLI, and Windsurf.
-- A portable skill at `skills/jobcaptain/` that `jobcaptain init` installs for those clients.
-- Local state under `~/.jobcaptain/` (override with `JOBCAPTAIN_HOME`).
-- Public job-board polls for Greenhouse, Lever, Ashby, and SmartRecruiters.
-- An approval gate: RFC 8785 canonical JSON, SHA-256 `payload_hash`, single-use files, and an append-only audit log.
+The default path does not need Node.js, npm, an account upgrade, or an MCP server.
 
-The server is TypeScript on Node.js 20 or newer. DOCX and PDF rendering use `docx` and `pdfkit`, so there is no native addon and no headless browser.
+### Free web chats
+
+ChatGPT Free, Claude Free, Gemini Free, Copilot Free, and similar chats can run the whole workflow from one file:
+
+1. Open [`skills/jobcaptain/JOBCAPTAIN-PROMPT.md`](https://raw.githubusercontent.com/Jaferdecodesai/jobcaptain-mcp/main/skills/jobcaptain/JOBCAPTAIN-PROMPT.md) (GitHub raw).
+2. Paste or upload that file once.
+3. Paste your master CV and the job description or hiring post.
+
+If a GitHub Release is published, the same file and `jobcaptain-skill.zip` are attached there: [releases](https://github.com/Jaferdecodesai/jobcaptain-mcp/releases).
+
+### Skill-capable tools
+
+Claude, Cursor, VS Code Copilot, Windsurf, Codex CLI, and Gemini CLI can load `skills/jobcaptain/` directly. No npm account or registry is required:
+
+```bash
+git clone https://github.com/Jaferdecodesai/jobcaptain-mcp
+```
+
+Copy `skills/jobcaptain/` into the client's skill folder, or build the zip locally:
+
+```bash
+npm ci
+npm run build:skill-zip
+```
+
+That writes `dist/jobcaptain-skill.zip` with `SKILL.md`, `JOBCAPTAIN-PROMPT.md`, and `references/`. When a release exists, the same zip can be downloaded from [GitHub Releases](https://github.com/Jaferdecodesai/jobcaptain-mcp/releases).
+
+## Free-Tier vs. Local MCP Compatibility Matrix
+
+| Capability | Free tier, zero config | Local `jobcaptain-mcp` |
+| --- | --- | --- |
+| Job capture from pasted text or a hiring post | Yes | Yes, plus `ingest_job` |
+| Fit score 0–100 and gap list | Yes, prompt-guided | Yes, `score_job` |
+| Truthful CV tailoring with source-line citations | Yes, prompt-guided | Yes, and `check_claims` blocks unsupported claims |
+| Portal answers | Yes; Yes/No, legal, visa, and salary always go to the user | Yes; the same questions return in `needs_user` |
+| Email draft | Yes; the user copies it | Yes; commit writes a local `.md` and `.eml` |
+| Paste-ready LinkedIn DM | Yes; the user sends it | Yes; `draft_linkedin_message` |
+| Tracker | Copyable Markdown or CSV table | Persistent `tracker/tracker.json` |
+| Public ATS board polling | No | Yes: Greenhouse, Lever, Ashby, SmartRecruiters |
+| Programmatic claim-check blocking | No | Yes |
+| RFC 8785 SHA-256 single-use approvals and `audit.jsonl` | No | Yes |
+| Local `.docx` and `.pdf` CV files | No | Yes |
+| Persistent `~/.jobcaptain/` disk state | No | Yes |
+
+Both modes are drafts-only. Neither mode fetches LinkedIn or sends a message.
+
+## Optional local MCP server
+
+The server adds enforcement, ATS polling, and document files. npm registry install is optional and pending publish. Build it from GitHub:
+
+```bash
+git clone https://github.com/Jaferdecodesai/jobcaptain-mcp
+cd jobcaptain-mcp
+npm ci
+npm run build
+node dist/cli.js init --client all --scope user
+node dist/index.js
+```
+
+Or run the GitHub package without the npm registry:
+
+```bash
+npx -y github:Jaferdecodesai/jobcaptain-mcp
+```
+
+After the package is published to npm, these also work:
+
+```bash
+npx -y jobcaptain-mcp
+npx -y --package jobcaptain-mcp jobcaptain init --client all --scope user
+```
+
+Add `--write-config` when you want the CLI to merge the MCP entry into the client config. Without that flag it only prints the snippet. Add `--home <path>` to use a directory other than `~/.jobcaptain`. Existing files are left in place unless you pass `--force`.
+
+The server is TypeScript on Node.js 20 or newer. DOCX and PDF rendering use `docx` and `pdfkit`, so there is no native addon and no headless browser. Local state lives under `~/.jobcaptain/` (override with `JOBCAPTAIN_HOME`).
 
 ## Safety
 
@@ -27,32 +95,9 @@ The server is TypeScript on Node.js 20 or newer. DOCX and PDF rendering use `doc
 
 Replace the synthetic starter profile and CV before you apply to anything. The examples use a fictional candidate and `example.com` addresses.
 
-## Install
-
-```bash
-npx -y jobcaptain-mcp
-```
-
-That starts the stdio server. Initialize your home directory and skill install with:
-
-```bash
-npx -y --package jobcaptain-mcp jobcaptain init --client all --scope user
-```
-
-Add `--write-config` when you want the CLI to merge the MCP entry into the client config. Without that flag it only prints the snippet. Add `--home <path>` to use a directory other than `~/.jobcaptain`. Existing files are left in place unless you pass `--force`.
-
-From a checkout:
-
-```bash
-npm ci
-npm run build
-node dist/cli.js init --client all --scope project
-node dist/index.js
-```
-
 ## Client configuration
 
-Each snippet runs the published package. In a local checkout, set `command` to `node` and `args` to the absolute path of `dist/index.js`.
+Until the package is published to npm, set `command` to `node` and `args` to the absolute path of `dist/index.js`. After publish, the snippets below work as written.
 
 ### Claude Desktop
 
@@ -157,17 +202,24 @@ args = ["-y", "jobcaptain-mcp"]
 }
 ```
 
-## Skill
+## Skill files
+
+```
+skills/jobcaptain/
+  SKILL.md
+  JOBCAPTAIN-PROMPT.md
+  references/
+    scoring-rubric.md
+    email-template.md
+    answer-bank-rules.md
+    compliance-policy.md
+    compatibility.md
+    file-mode.md
+```
 
 `jobcaptain init` copies the skill to `.agents/skills/jobcaptain` and links or copies it into the client skill folder (`.claude/skills`, `.cursor/skills`, `.github/skills`, `.gemini/skills`, `.devin/skills`). User scope uses the home-directory equivalents, including `~/.copilot/skills` and `~/.config/devin/skills`.
 
-Upload `dist/jobcaptain-skill.zip` to Claude for the web and desktop skill picker:
-
-```bash
-npm run build:skill-zip
-```
-
-The skill file uses only the Agent Skills frontmatter fields, so the Claude zip upload can validate it.
+The skill file uses only the Agent Skills frontmatter fields, so a zip upload can validate it. `SKILL.md` defaults to Universal Zero-Config Mode and switches to the MCP tools only when they are connected.
 
 ## Local files
 
@@ -236,7 +288,7 @@ npm run build
 npm pack --dry-run
 ```
 
-The tests cover invented claims, sensitive portal questions, approval replay and expiry, payload tampering, LinkedIn URLs that must not be fetched, ATS normalizers, DOCX and PDF output, `jobcaptain init`, and an in-memory MCP session.
+The tests cover invented claims, sensitive portal questions, approval replay and expiry, payload tampering, LinkedIn URLs that must not be fetched, ATS normalizers, DOCX and PDF output, `jobcaptain init`, the free-tier skill pack, and an in-memory MCP session.
 
 ## Deferred to v1.1
 
