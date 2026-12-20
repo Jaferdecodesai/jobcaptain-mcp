@@ -14,6 +14,25 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = path.join(root, 'skills', 'jobcaptain');
 const output = path.join(root, 'dist', 'jobcaptain-skill.zip');
 
+const required = [
+  'SKILL.md',
+  'JOBCAPTAIN-PROMPT.md',
+  'references/compatibility.md',
+  'references/scoring-rubric.md',
+  'references/email-template.md',
+  'references/answer-bank-rules.md',
+  'references/compliance-policy.md',
+];
+for (const name of required) {
+  const file = path.join(source, ...name.split('/'));
+  try {
+    readFileSync(file);
+  } catch {
+    console.error(`Missing skill file: ${name}`);
+    process.exit(1);
+  }
+}
+
 const files = listFiles(source).map((file) => ({
   name: path.relative(source, file).split(path.sep).join('/'),
   data: readFileSync(file),
