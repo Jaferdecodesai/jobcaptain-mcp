@@ -23,6 +23,7 @@ export interface JobRecord {
   seen_count: number;
   fetched: boolean;
   contact_email?: string;
+  recruiter_emails?: string[];
   poster_name?: string;
   poster_profile_url?: string;
   score?: number;
@@ -63,6 +64,9 @@ export interface ProfileFile {
     companies?: string[];
     titles?: string[];
   };
+  desired_keywords?: string[];
+  target_locations?: string[];
+  daily_search_time?: string;
   score_threshold?: number;
   email_signature?: string;
   standing_authorizations?: {
@@ -122,6 +126,9 @@ export interface TrackerRecord {
   contact_name?: string;
   profile_url?: string;
   blocking?: string;
+  recruiter_email?: string;
+  recruiter_domain?: string;
+  post_url?: string;
   updated_at: string;
 }
 

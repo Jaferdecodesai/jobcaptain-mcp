@@ -17,9 +17,13 @@ const expectedTools = [
   'fetch_ats_boards',
   'ingest_job',
   'list_jobs',
+  'check_recruiter_replies',
+  'prepare_email_send',
   'prepare_portal_answers',
   'prepare_tailored_cv',
   'score_job',
+  'search_linkedin_posts',
+  'send_email',
   'tracker_list',
   'tracker_upsert',
 ];
@@ -34,7 +38,7 @@ describe('MCP server', () => {
     await client.connect(clientTransport);
 
     const listed = await client.listTools();
-    expect(listed.tools.map((tool) => tool.name).sort()).toEqual(expectedTools);
+    expect(listed.tools.map((tool) => tool.name).sort()).toEqual([...expectedTools].sort());
     for (const tool of listed.tools) {
       expect(tool.annotations?.readOnlyHint).toEqual(expect.any(Boolean));
       expect(tool.annotations?.destructiveHint).toBe(false);

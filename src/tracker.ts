@@ -36,6 +36,9 @@ export function trackerUpsert(input: Partial<TrackerRecord> & { tab: TrackerTab;
     contact_name: input.contact_name,
     profile_url: input.profile_url,
     blocking: input.blocking,
+    recruiter_email: input.recruiter_email,
+    recruiter_domain: input.recruiter_domain,
+    post_url: input.post_url,
     updated_at: now,
   };
   data.records.push(record);

@@ -39,11 +39,13 @@ That writes `dist/jobcaptain-skill.zip` with `SKILL.md`, `JOBCAPTAIN-PROMPT.md`,
 
 | Capability | Free tier, zero config | Local `jobcaptain-mcp` |
 | --- | --- | --- |
+| Daily hiring-post search | Yes: Google X-Ray query from saved keywords. The chat runs it only if it can search the web | Yes: `search_linkedin_posts`, plus optional Serper, Brave, or Google CSE |
 | Job capture from pasted text or a hiring post | Yes | Yes, plus `ingest_job` |
 | Fit score 0–100 and gap list | Yes, prompt-guided | Yes, `score_job` |
 | Truthful CV tailoring with source-line citations | Yes, prompt-guided | Yes, and `check_claims` blocks unsupported claims |
 | Portal answers | Yes; Yes/No, legal, visa, and salary always go to the user | Yes; the same questions return in `needs_user` |
-| Email draft | Yes; the user copies it | Yes; commit writes a local `.md` and `.eml` |
+| Email draft | Yes; 130 to 170 words. The user copies it unless Gmail or Workspace is connected | Yes; `draft_email`, then approval-gated `send_email` |
+| Reply triage | Paste the reply and draft an answer | Yes; `check_recruiter_replies` drafts only |
 | Paste-ready LinkedIn DM | Yes; the user sends it | Yes; `draft_linkedin_message` |
 | Tracker | Copyable Markdown or CSV table | Persistent `tracker/tracker.json` |
 | Public ATS board polling | No | Yes: Greenhouse, Lever, Ashby, SmartRecruiters |
@@ -52,7 +54,11 @@ That writes `dist/jobcaptain-skill.zip` with `SKILL.md`, `JOBCAPTAIN-PROMPT.md`,
 | Local `.docx` and `.pdf` CV files | No | Yes |
 | Persistent `~/.jobcaptain/` disk state | No | Yes |
 
-Both modes are drafts-only. Neither mode fetches LinkedIn or sends a message.
+Neither mode fetches `linkedin.com` or `lnkd.in`. Free-tier mode never sends mail. Local send stays off unless `JOBCAPTAIN_SEND_ENABLED=true` and the user confirms a single-use approval. Default daily cap is 15, maximum 20. Batch spacing is 180 to 420 seconds.
+
+Search and mail credentials are environment variables only: `SERPER_API_KEY`, `BRAVE_SEARCH_API_KEY`, `GOOGLE_CSE_API_KEY`, `GOOGLE_CSE_CX`, `GMAIL_EMAIL`, `GMAIL_APP_PASS`, `HOSTINGER_EMAIL`, `HOSTINGER_PASS`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `OUTLOOK_ACCESS_TOKEN`, `JOBCAPTAIN_SEND_ENABLED`, and `JOBCAPTAIN_DAILY_SEND_CAP`.
+
+`jobcaptain daily-plan` and `jobcaptain daily-run --dry-run` load saved keywords, build the X-ray search, poll configured ATS boards, and print the day's plan.
 
 ## Optional local MCP server
 

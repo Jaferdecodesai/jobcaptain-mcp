@@ -17,6 +17,9 @@ import { layout, resolveInside } from './paths.js';
 import { writeDocx, writePdf } from './render.js';
 import { scoreJob } from './scoring.js';
 import { asError, fail, ok, type ToolTextResult } from './tool-result.js';
+import { checkRecruiterReplies } from './inbox.js';
+import { prepareEmailSend, sendEmail } from './mail.js';
+import { searchLinkedInPosts } from './search-posts.js';
 import { trackerList, trackerUpsert } from './tracker.js';
 import type { ClaimCheck } from './types.js';
 
@@ -124,6 +127,31 @@ export const trackerListSchema = z.object({
   tab: z.enum(['applied', 'pending', 'dms', 'all']).optional(),
   format: z.enum(['json', 'csv']).optional(),
 });
+
+export const searchPostsSchema = z.object({
+  keywords: z.array(z.string()).optional(),
+  locations: z.array(z.string()).optional(),
+  pasted_results: z.string().optional().describe('Pasted Google results or hiring posts. LinkedIn URLs in the paste are stored and never fetched.'),
+});
+
+export const prepareSendSchema = z.object({
+  job_id: z.string(),
+  to: z.string(),
+  subject: z.string(),
+  body: z.string(),
+});
+
+export const sendEmailSchema = z.object({
+  approval_id: z.string().optional(),
+  confirmation_code: z.string().optional(),
+  job_id: z.string(),
+  to: z.string(),
+  subject: z.string(),
+  body: z.string(),
+  dry_run: z.boolean().optional().describe('Defaults to true. A real send also needs JOBCAPTAIN_SEND_ENABLED=true.'),
+});
+
+export const repliesSchema = z.object({});
 
 export async function handleFetchAtsBoards(args: z.infer<typeof fetchAtsBoardsSchema>): Promise<ToolTextResult> {
   try {
@@ -430,6 +458,55 @@ export function handleTrackerList(args: z.infer<typeof trackerListSchema>): Tool
   try {
     const tab = args.tab === 'all' ? 'all' : args.tab;
     return ok(trackerList({ tab, format: args.format }));
+  } catch (error) {
+    return asError(error);
+  }
+}
+
+export async function handleSearchPosts(args: z.infer<typeof searchPostsSchema>): Promise<ToolTextResult> {
+  try {
+    return ok(await searchLinkedInPosts({
+      keywords: args.keywords,
+      locations: args.locations,
+      pastedResults: args.pasted_results,
+    }));
+  } catch (error) {
+    return asError(error);
+  }
+}
+
+export function handlePrepareEmailSend(args: z.infer<typeof prepareSendSchema>): ToolTextResult {
+  try {
+    return ok(prepareEmailSend({
+      jobId: args.job_id,
+      to: args.to,
+      subject: args.subject,
+      body: args.body,
+    }));
+  } catch (error) {
+    return asError(error);
+  }
+}
+
+export async function handleSendEmail(args: z.infer<typeof sendEmailSchema>): Promise<ToolTextResult> {
+  try {
+    return ok(await sendEmail({
+      approvalId: args.approval_id ?? '',
+      confirmationCode: args.confirmation_code ?? '',
+      jobId: args.job_id,
+      to: args.to,
+      subject: args.subject,
+      body: args.body,
+      dryRun: args.dry_run !== false,
+    }));
+  } catch (error) {
+    return asError(error);
+  }
+}
+
+export async function handleCheckReplies(): Promise<ToolTextResult> {
+  try {
+    return ok(await checkRecruiterReplies({}));
   } catch (error) {
     return asError(error);
   }

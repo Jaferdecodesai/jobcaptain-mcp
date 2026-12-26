@@ -8,7 +8,7 @@ import { JobCaptainError, isErrno } from './errors.js';
 import { ensureDir, readJson, writeJson } from './fsutil.js';
 import { assertSafeId, layout, sha256Hex } from './paths.js';
 
-export type ApprovalKind = 'tailored_cv' | 'email_draft';
+export type ApprovalKind = 'tailored_cv' | 'email_draft' | 'email_send';
 export type ApprovalStatus = 'pending' | 'consumed';
 
 export interface ApprovalRecord {
