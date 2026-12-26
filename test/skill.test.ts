@@ -29,7 +29,10 @@ describe('agent skill', () => {
     expect(skill).toMatch(/never invent/i);
     expect(skill).toMatch(/Yes\/No, legal, visa/);
     expect(skill).toMatch(/never automate LinkedIn/i);
-    expect(skill).toMatch(/do not send email/i);
+    expect(skill).toMatch(/site:linkedin\.com\/posts/);
+    expect(skill).toMatch(/\[source: <exact master CV line>\]/);
+    expect(skill).toMatch(/fintech/);
+    expect(skill).toMatch(/130 to 170/);
   });
 
   it('ships a self-contained prompt pack with the hard safety rules and no personal data', () => {
@@ -39,6 +42,10 @@ describe('agent skill', () => {
     expect(prompt).toMatch(/email template/i);
     expect(prompt).toMatch(/portal answers/i);
     expect(prompt).toMatch(/tracker template/i);
+    expect(prompt).toMatch(/site:linkedin\.com\/posts/);
+    expect(prompt).toMatch(/\[source: <exact master CV line>\]/);
+    expect(prompt).toMatch(/fintech/);
+    expect(prompt).toMatch(/130 to 170/);
     expect(prompt).toMatch(/drafts only/i);
     expect(prompt).toMatch(/zero LinkedIn automation/i);
     expect(prompt).toMatch(/do not .*fetch `linkedin\.com`/i);

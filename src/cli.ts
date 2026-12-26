@@ -11,9 +11,16 @@ interface Flags {
   help: boolean;
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'help';
+  if (command === 'daily-plan' || command === 'daily-run') {
+    const { dailyPlan } = await import('./daily.js');
+    const dryRun = command === 'daily-plan' || argv.includes('--dry-run') || !argv.includes('--send');
+    const plan = await dailyPlan({ dryRun });
+    console.log(JSON.stringify(plan, null, 2));
+    return;
+  }
   const flags = parseFlags(argv.slice(command === 'help' ? 0 : 1));
   if (command === 'help' || flags.help || command !== 'init') {
     printHelp();
@@ -81,6 +88,8 @@ function requireValue(argv: string[], index: number, flag: string): string {
 
 function printHelp(): void {
   console.log(`jobcaptain init [--home <path>] [--client claude|cursor|vscode|codex|gemini|windsurf|all] [--scope user|project] [--write-config] [--force]
+jobcaptain daily-plan
+jobcaptain daily-run --dry-run
 
 Creates ~/.jobcaptain starter files when they are missing, installs the JobCaptain skill, and prints MCP config snippets.
 --write-config merges the MCP server entry into the selected client config. Existing files are kept unless --force is set.
@@ -100,7 +109,10 @@ function pathFrom(value: string): string {
 const entry = process.argv[1];
 if (entry && import.meta.url === pathToFileURL(entry).href) {
   try {
-    main();
+    void main().catch((error: unknown) => {
+      console.error(error instanceof Error ? error.message : error);
+      process.exit(1);
+    });
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);

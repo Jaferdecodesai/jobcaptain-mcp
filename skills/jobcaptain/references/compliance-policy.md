@@ -15,6 +15,7 @@ Do not:
 Do:
 
 - Let the user paste the job text or hiring post.
+- Search Google with `site:linkedin.com/posts` for the past 24 hours. Do not open the LinkedIn result URLs.
 - Return a short message and the profile link for the user to paste manually.
 
 ## Other sources
@@ -23,7 +24,7 @@ Poll only the public JSON APIs configured in `boards.yaml`: Greenhouse, Lever, A
 
 ## Email
 
-Drafts stay in `letters/`. There is no Gmail, Outlook, or SMTP send tool in v0.1.0.
+Drafts stay in `letters/` until the user confirms a send. `send_email` defaults to dry-run. A real send needs `JOBCAPTAIN_SEND_ENABLED=true`, a single-use approval, the daily cap, and no duplicate recipient. Replies are drafted and never blind-sent. Credentials stay in environment variables.
 
 ## Approvals
 

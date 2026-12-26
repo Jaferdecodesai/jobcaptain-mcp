@@ -5,7 +5,9 @@ import { layout } from './paths.js';
 export type AuditEventName =
   | 'approval_created'
   | 'approval_consumed'
-  | 'approval_rejected';
+  | 'approval_rejected'
+  | 'email_sent'
+  | 'email_dry_run';
 
 export interface AuditEvent {
   event: AuditEventName;
@@ -14,6 +16,8 @@ export interface AuditEvent {
   payload_hash?: string;
   result?: string;
   reason?: string;
+  job_id?: string;
+  recipient?: string;
 }
 
 export function appendAudit(event: AuditEvent, home?: string): void {
@@ -27,6 +31,8 @@ export function appendAudit(event: AuditEvent, home?: string): void {
     payload_hash: event.payload_hash ?? null,
     result: event.result ?? null,
     reason: event.reason ?? null,
+    job_id: event.job_id ?? null,
+    recipient: event.recipient ?? null,
   };
   const line = `${JSON.stringify(entry)}\n`;
   fs.appendFileSync(paths.auditFile, line, { encoding: 'utf8', mode: 0o600 });

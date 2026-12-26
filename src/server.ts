@@ -7,6 +7,7 @@ import {
   draftEmailSchema,
   fetchAtsBoardsSchema,
   handleCheckClaims,
+  handleCheckReplies,
   handleCommitEmail,
   handleCommitTailoredCv,
   handleDraftEmail,
@@ -14,9 +15,12 @@ import {
   handleFetchAtsBoards,
   handleIngestJob,
   handleListJobs,
+  handlePrepareEmailSend,
   handlePreparePortalAnswers,
   handlePrepareTailoredCv,
   handleScoreJob,
+  handleSearchPosts,
+  handleSendEmail,
   handleTrackerList,
   handleTrackerUpsert,
   ingestJobSchema,
@@ -24,7 +28,11 @@ import {
   listJobsSchema,
   portalSchema,
   prepareCvSchema,
+  prepareSendSchema,
+  repliesSchema,
   scoreJobSchema,
+  searchPostsSchema,
+  sendEmailSchema,
   trackerListSchema,
   trackerUpsertSchema,
 } from './handlers.js';
@@ -194,6 +202,50 @@ export function createServer(): McpServer {
       annotations: localRead,
     },
     async (args) => handleTrackerList(args),
+  );
+
+  server.registerTool(
+    'search_linkedin_posts',
+    {
+      title: 'Search hiring posts',
+      description: 'Build a past-24h Google X-Ray query for LinkedIn hiring posts. Never fetches linkedin.com. Optional search API keys can run the query. Pasted results are accepted.',
+      inputSchema: searchPostsSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    },
+    async (args) => handleSearchPosts(args),
+  );
+
+  server.registerTool(
+    'prepare_email_send',
+    {
+      title: 'Prepare email send',
+      description: 'Bind an application email and optional CV PDF hash to a single-use approval. Does not send.',
+      inputSchema: prepareSendSchema,
+      annotations: localWrite,
+    },
+    async (args) => handlePrepareEmailSend(args),
+  );
+
+  server.registerTool(
+    'send_email',
+    {
+      title: 'Send email',
+      description: 'Dry-run by default. A real send needs JOBCAPTAIN_SEND_ENABLED=true and a matching single-use approval. Enforces the daily cap and duplicate-recipient block.',
+      inputSchema: sendEmailSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    },
+    async (args) => handleSendEmail(args),
+  );
+
+  server.registerTool(
+    'check_recruiter_replies',
+    {
+      title: 'Check recruiter replies',
+      description: 'Match unseen inbox messages to tracked recruiter emails and job alerts. Returns draft replies only and never sends.',
+      inputSchema: repliesSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    },
+    async () => handleCheckReplies(),
   );
 
   registerResources(server);

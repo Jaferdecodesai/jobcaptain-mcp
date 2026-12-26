@@ -1,6 +1,6 @@
 {
   "name": "jobcaptain-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Truthful, approval-gated job application MCP server and Agent Skill. Built by AqionLabs.ai.",
   "license": "MIT",
   "type": "module",

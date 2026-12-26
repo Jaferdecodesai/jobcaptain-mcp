@@ -18,7 +18,7 @@ import { isLinkedInUrl } from './guards.js';
 import { ensureHome } from './home.js';
 import { arrangementFrom, blankJob, readJobs, salaryFrom, seniorityFrom, upsertJob, writeJobs } from './jobs.js';
 import { layout } from './paths.js';
-import { collapseSpace, firstEmail, firstLinkedInProfile } from './text.js';
+import { allEmails, collapseSpace, firstEmail, firstLinkedInProfile } from './text.js';
 import type { BoardsFile, JobRecord } from './types.js';
 
 export interface IngestInput {
@@ -210,6 +210,7 @@ function jobFromPaste(input: IngestInput & { text: string }): JobRecord {
     source: 'paste',
     fetched: false,
     contact_email: firstEmail(description),
+    recruiter_emails: allEmails(description),
   });
 }
 
@@ -242,6 +243,7 @@ function jobFromHiringPost(input: IngestInput, text: string): JobRecord {
     source: 'linkedin_post',
     fetched: false,
     contact_email: firstEmail(text),
+    recruiter_emails: allEmails(text),
     poster_name: labeled(text, ['poster', 'posted by', 'recruiter', 'contact']),
     poster_profile_url: profile,
   });

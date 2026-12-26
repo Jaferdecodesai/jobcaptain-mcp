@@ -1,6 +1,6 @@
 ---
 name: jobcaptain
-description: Prepare a truthful job application on any AI tool, including free-tier web chats, with no Node.js, npm, or MCP setup. Use when the user pastes a master CV and a job description or hiring post and wants a fit score, gaps, a tailored CV with source-line citations, portal answers, an email draft, a paste-ready LinkedIn note, or a tracker table. Never invent experience, never send email or messages, and never fetch or automate LinkedIn. Yes/No, legal, visa, salary, and unknown questions always go back to the user.
+description: Run a daily ban-safe hiring-post search and prepare a truthful job application on any AI tool, including free-tier web chats, with no Node.js, npm, or MCP setup. Use when the user wants today's hiring posts from saved job keywords, a fit score, a tailored CV whose every bullet ends with a source line, portal answers, a 130 to 170 word email draft, or a paste-ready LinkedIn note. Never invent experience, never fetch or log in to LinkedIn, and never send email unless the local server is enabled and the user confirms. Yes/No, legal, visa, salary, and unknown questions always go back to the user.
 license: MIT
 compatibility: Works out of the box on any AI tool, including free-tier web chats such as ChatGPT Free, Claude Free, Gemini Free, Copilot Free, Cursor Free, and Windsurf Free, and on Codex CLI, Gemini CLI, Perplexity, and local LLMs, with zero Node.js, npm, or MCP setup. The optional local jobcaptain-mcp stdio server upgrades the same workflow with programmatic claim checks, ATS polling, hash-bound approvals, and DOCX/PDF rendering.
 metadata:
@@ -15,7 +15,7 @@ JobCaptain prepares a job application and stops before anything is sent. The def
 ## Hard rules
 
 1. Never invent experience, skills, years, certifications, employers, or visa facts. Every tailored bullet must cite the master CV line it came from.
-2. Do not send email, submit a form, or message anyone. Hand every draft back to the user.
+2. Free-tier mode never sends email, submits a form, or messages anyone. MCP mode may send only after the user confirms, `JOBCAPTAIN_SEND_ENABLED=true`, and a single-use approval matches the exact message. Never blind-send a reply.
 3. Yes/No, legal, visa, sponsorship, salary, and unknown questions always go to the user. A suggestion is not an answer.
 4. Never automate LinkedIn. Do not log in, read cookies, drive a browser, or fetch `linkedin.com` or `lnkd.in`. If the user pastes a LinkedIn URL, ask them to paste the job text. A profile URL is a link they open themselves.
 5. Keep the CV and tracker with the user. Do not add telemetry.
@@ -25,12 +25,15 @@ JobCaptain prepares a job application and stops before anything is sent. The def
 
 This is the default. It works on every free-tier tool. No Node.js, npm, paid plan, or MCP server is required.
 
-1. Ask the user to paste their master CV and the job description or hiring post. If they only have a LinkedIn URL, ask for the pasted text. Do not open the URL.
-2. Normalize the posting to title, company, location, arrangement, seniority, salary, and the description without boilerplate.
+1. Daily hiring-post search is the first step. Ask for the user's desired job keywords and target locations, and remember them for the next run. Build this past-24h Google X-Ray query and the matching search URL:
+   `site:linkedin.com/posts ("hiring" OR "looking for") ("<keyword>") ("<location>") ("@")`
+   `https://www.google.com/search?q=...&tbs=qdr:d`
+   If this tool can search the web, run that Google query and read the result snippets. Never open, scrape, or log in to LinkedIn. Extract recruiter emails from the snippets or from posts the user pastes. Also read daily job-alert emails, such as Naukrigulf alerts, when the user pastes them or a workspace tool provides them.
+2. Ask the user to paste their master CV if it is not already in the chat. Normalize each posting to title, company, location, arrangement, seniority, salary, and the description without boilerplate.
 3. Score fit from 0 to 100 with the rubric below. Cite a CV line for every match. Mark everything else as a gap. The default gate to continue is 70 unless the user sets another threshold.
-4. Tailor the CV by selecting and rephrasing only. Put the source line in brackets after each bullet, for example `[source: Reduced API latency from 800ms to 240ms.]`. If a sentence is not supported, delete it and say it was removed.
+4. Tailor the CV as a flat bullet list. Every bullet must end with `[source: <exact master CV line>]`. Do not infer a skill the CV does not state. If the posting says fintech and the CV only says billing APIs, flag that as an inference and do not write fintech as experience. If a sentence is not supported, delete it and say it was removed.
 5. Draft portal answers only when the CV already contains the fact. Escalate every Yes/No, legal, visa, sponsorship, salary, and unknown question to the user. Leave the answer blank.
-6. Draft an email or cover letter of about 250 words or fewer, using only cited proof points. The user copies it and sends it themselves.
+6. Draft an email of 130 to 170 words, with a subject and the recruiter email extracted from the post, using only cited proof points. Free web chats cannot send SMTP mail unless they are connected to Gmail or Workspace. Tell the user to copy and send the draft themselves.
 7. If the user wants LinkedIn outreach, return a short paste-ready note and the profile link. Do not send it.
 8. Return a copyable Markdown tracker table, and a CSV version if useful, with Applied, Pending, and DMs. The user updates the status after they submit.
 
@@ -77,6 +80,9 @@ Use this only when the `jobcaptain-mcp` tools are connected. Prefer these tools 
 | `draft_email` / `commit_email_draft` | Local email draft only |
 | `draft_linkedin_message` | Paste-ready note plus profile link |
 | `tracker_upsert` / `tracker_list` | Applied, Pending, and DMs |
+| `search_linkedin_posts` | Past-24h Google X-Ray query. Never fetches LinkedIn |
+| `prepare_email_send` / `send_email` | Approval-gated send. Dry-run unless send is enabled |
+| `check_recruiter_replies` | Flag recruiter replies and draft a response. Never sends |
 
 Resources: `jobcaptain://profile`, `jobcaptain://claims`, `jobcaptain://answer-bank`, `jobcaptain://boards`, `jobcaptain://tracker`.
 

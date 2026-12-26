@@ -32,8 +32,20 @@ export function truncate(value: string, max: number): string {
 }
 
 export function firstEmail(value: string): string | undefined {
-  const match = value.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-  return match?.[0];
+  return allEmails(value)[0];
+}
+
+export function allEmails(value: string): string[] {
+  const matches = value.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) ?? [];
+  const seen = new Set<string>();
+  const emails: string[] = [];
+  for (const match of matches) {
+    const email = match.toLowerCase();
+    if (seen.has(email)) continue;
+    seen.add(email);
+    emails.push(email);
+  }
+  return emails;
 }
 
 export function firstLinkedInProfile(value: string): string | undefined {

@@ -24,6 +24,28 @@ export const ALLOWED_ATS_HOSTS = new Set([
   'api.smartrecruiters.com',
 ]);
 
+export const ALLOWED_SEARCH_HOSTS = new Set([
+  'google.serper.dev',
+  'api.search.brave.com',
+  'www.googleapis.com',
+  'graph.microsoft.com',
+]);
+
+export function assertSearchFetchAllowed(url: string): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('Refusing to fetch an invalid URL');
+  }
+  if (parsed.protocol !== 'https:') throw new Error('Refusing to fetch a non-HTTPS URL');
+  if (isLinkedInHost(parsed.hostname)) throw new Error('Refusing to fetch a LinkedIn URL');
+  if (!ALLOWED_SEARCH_HOSTS.has(parsed.hostname.toLowerCase())) {
+    throw new Error(`Refusing to fetch a host that is not a configured search or mail API: ${parsed.hostname}`);
+  }
+  return parsed;
+}
+
 export function assertFetchAllowed(url: string): URL {
   let parsed: URL;
   try {

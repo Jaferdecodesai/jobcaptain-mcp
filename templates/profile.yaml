@@ -4,6 +4,13 @@ timezone: Asia/Dubai
 application_email: avery.quinn@example.com
 level: mid
 years_experience: 6
+desired_keywords:
+  - Platform Engineer
+  - Backend Engineer
+target_locations:
+  - Dubai
+  - UAE
+daily_search_time: "08:30"
 targets:
   roles:
     - Platform Engineer
@@ -23,7 +30,7 @@ targets:
 work_authorization:
   - country: ""
     status: ""
-  sponsorship_needed: null
+sponsorship_needed: null
 salary:
   current:
     amount: null
